@@ -49,7 +49,7 @@ final class AppModel {
         }
     }
     private(set) var audioDeviceID: String?
-    private(set) var audioStatus = "Kapalı"
+    private(set) var audioStatus = "Off"
     /// Delay currently added to the audio (buffer + output latency).
     private(set) var audioDelayMs = 0.0
     /// Video pipeline latency, rounded: enter as OBS "Sync Offset" when OBS
@@ -59,21 +59,21 @@ final class AppModel {
     let frameGenerationSupported = FrameInterpolator.isSupported
 
     var frameGenerationStatus: String {
-        if !frameGenerationSupported { return "Desteklenmiyor" }
-        if !frameGenerationEnabled { return "Kapalı" }
+        if !frameGenerationSupported { return "Not supported" }
+        if !frameGenerationEnabled { return "Off" }
         switch interpolationState {
-        case .off, .waitingForSource: return "Açık — kaynak bekleniyor"
-        case .preparing: return "Hazırlanıyor…"
+        case .off, .waitingForSource: return "On — waiting for source"
+        case .preparing: return "Preparing…"
         case .active(let input, let output, _, let limit):
-            let base = "Aktif — \(input) → \(output) FPS"
+            let base = "Active — \(input) → \(output) FPS"
             switch limit {
             case nil: return base
-            case .display(let hz)?: return base + " (\(frameMultiplier)x seçili; ekran \(hz) Hz)"
-            case .performance?: return base + " (\(frameMultiplier)x seçili; işlem yetişmiyor)"
+            case .display(let hz)?: return base + " (\(frameMultiplier)x selected; display is \(hz) Hz)"
+            case .performance?: return base + " (\(frameMultiplier)x selected; processing too slow)"
             }
-        case .sourceTooFast(let input): return "Beklemede — kaynak zaten \(input) FPS"
-        case .unsupported: return "Desteklenmiyor"
-        case .failed(let message): return "Hata (\(message)) — passthrough"
+        case .sourceTooFast(let input): return "Idle — source is already \(input) FPS"
+        case .unsupported: return "Not supported"
+        case .failed(let message): return "Error (\(message)) — passthrough"
         }
     }
 
@@ -245,16 +245,16 @@ final class AppModel {
     private func makeSource() async -> (any FrameSource)? {
         switch selection {
         case nil:
-            statusMessage = "Input menüsünden bir kaynak seçin."
+            statusMessage = "Choose a source from the Input menu."
             return nil
 
         case .device(let id)?:
             guard let info = catalog.device(withID: id) else {
-                statusMessage = "Seçili cihaz bağlı değil. Takıldığında otomatik başlayacak."
+                statusMessage = "The selected device is not connected. It will start automatically when plugged in."
                 return nil
             }
             guard await Self.ensureCameraAccess() else {
-                statusMessage = "Kamera izni yok."
+                statusMessage = "No camera permission."
                 PermissionAlert.showCameraDenied()
                 return nil
             }
@@ -277,7 +277,7 @@ final class AppModel {
                 }
             }
             guard let window else {
-                statusMessage = "Pencere bulunamadı. Input > Pencereler'den yeniden seçin."
+                statusMessage = "Window not found. Choose it again from Input > Windows."
                 return nil
             }
             activeSourceName = window.menuTitle
@@ -288,7 +288,7 @@ final class AppModel {
             guard await ensureScreenAccess() else { return nil }
             if !screens.isLoaded { await screens.refresh() }
             guard let display = screens.display(withID: id) else {
-                statusMessage = "Ekran bulunamadı. Input > Ekranlar'dan yeniden seçin."
+                statusMessage = "Display not found. Choose it again from Input > Displays."
                 return nil
             }
             activeSourceName = display.name
@@ -319,8 +319,8 @@ final class AppModel {
             restartAudio() // device is gone, so this only stops it
         }
         guard selection == .device(id: id), activeSource != nil else { return }
-        let name = activeSourceName ?? "Cihaz"
-        teardownActiveSource(message: "“\(name)” bağlantısı kesildi. Yeniden takıldığında otomatik devam edecek.")
+        let name = activeSourceName ?? "Device"
+        teardownActiveSource(message: "“\(name)” was disconnected. It will resume automatically when plugged back in.")
     }
 
     /// Stops the running source after it died on its own; shows black + message.
@@ -361,13 +361,13 @@ final class AppModel {
         recoveryTimes.removeAll { now.timeIntervalSince($0) > 60 }
         guard recoveryTimes.count < 3 else {
             Self.log.error("capture error, giving up after repeated restarts: \(message, privacy: .public)")
-            teardownActiveSource(message: "\(message) Input > Listeyi Yenile (⌘R) ile tekrar deneyin.")
+            teardownActiveSource(message: "\(message) Try again with Input > Refresh List (⌘R).")
             return
         }
         recoveryTimes.append(now)
         Self.log.notice("capture error, restarting: \(message, privacy: .public)")
         mailbox.clear()
-        statusMessage = "\(message) Yeniden başlatılıyor…"
+        statusMessage = "\(message) Restarting…"
         Task {
             try? await Task.sleep(for: .seconds(1))
             guard selection == source else { return }
@@ -385,7 +385,7 @@ final class AppModel {
 
     private func ensureScreenAccess() async -> Bool {
         if CGPreflightScreenCaptureAccess() { return true }
-        statusMessage = "Ekran kaydı izni gerekli."
+        statusMessage = "Screen recording permission required."
         screens.requestPermission()
         return false
     }
@@ -423,12 +423,12 @@ final class AppModel {
         audioDelayMs = 0
 
         guard audioEnabled else {
-            audioStatus = "Kapalı"
+            audioStatus = "Off"
             audioSwitchTask = Task { await previous?.value; await old?.stop() }
             return
         }
         guard let id = audioDeviceID, let device = catalog.audioDevice(withID: id) else {
-            audioStatus = audioDeviceID == nil ? "Ses girişi seçin" : "Ses girişi bağlı değil"
+            audioStatus = audioDeviceID == nil ? "Choose an audio input" : "Audio input not connected"
             audioSwitchTask = Task { await previous?.value; await old?.stop() }
             return
         }
@@ -436,18 +436,18 @@ final class AppModel {
         let monitor = AudioMonitor(deviceID: id, onError: { [weak self] message in
             Task { @MainActor in
                 guard let self, self.audioMonitor?.deviceID == id else { return }
-                self.audioStatus = "Hata: \(message)"
+                self.audioStatus = "Error: \(message)"
             }
         })
         audioMonitor = monitor
-        audioStatus = "Başlatılıyor…"
+        audioStatus = "Starting…"
         audioSwitchTask = Task {
             await previous?.value
             await old?.stop()
             guard audioMonitor === monitor else { return }
             guard await Self.ensureMicrophoneAccess() else {
                 audioMonitor = nil
-                audioStatus = "Mikrofon izni yok"
+                audioStatus = "No microphone permission"
                 PermissionAlert.showMicrophoneDenied()
                 return
             }
@@ -455,10 +455,10 @@ final class AppModel {
                 try await monitor.start()
                 guard audioMonitor === monitor else { await monitor.stop(); return }
                 monitor.setVideoLatency(milliseconds: smoothedVideoLatency)
-                audioStatus = "Dinleniyor — \(device.name)"
+                audioStatus = "Listening — \(device.name)"
             } catch {
                 if audioMonitor === monitor { audioMonitor = nil }
-                audioStatus = "Hata: \(error.localizedDescription)"
+                audioStatus = "Error: \(error.localizedDescription)"
             }
         }
     }

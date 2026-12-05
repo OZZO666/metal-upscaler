@@ -103,7 +103,7 @@ final class DeviceFrameSource: NSObject, FrameSource, @unchecked Sendable {
             forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil
         ) { note in
             let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
-            onEvent(.interrupted(error?.localizedDescription ?? "Capture oturumu hata verdi."))
+            onEvent(.interrupted(error?.localizedDescription ?? "The capture session failed."))
         })
 
         session.startRunning()

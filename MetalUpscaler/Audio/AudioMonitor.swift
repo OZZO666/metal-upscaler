@@ -137,7 +137,7 @@ final class AudioMonitor: NSObject, @unchecked Sendable {
             forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil
         ) { note in
             let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
-            onError(error?.localizedDescription ?? "Ses yakalama hata verdi.")
+            onError(error?.localizedDescription ?? "Audio capture failed.")
         })
         // Output device changed (headphones plugged in, etc.): restart the engine.
         observers.append(NotificationCenter.default.addObserver(

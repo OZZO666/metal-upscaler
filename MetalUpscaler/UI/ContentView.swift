@@ -48,18 +48,18 @@ struct StatsOverlay: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            row("Giriş", String(format: "%.1f FPS", snapshot.inputFPS))
-            row("Çıkış", String(format: "%.1f FPS", snapshot.outputFPS))
+            row("Input", String(format: "%.1f FPS", snapshot.inputFPS))
+            row("Output", String(format: "%.1f FPS", snapshot.outputFPS))
             row("Interp.", String(format: "%.1f ms", snapshot.interpolationMs))
-            row("Gecikme", String(format: "~%.0f ms", snapshot.latencyMs))
-            row("Kaynak", snapshot.width > 0 ? "\(snapshot.width)x\(snapshot.height)" : "—")
-            row("Ekran", refreshRate > 0 ? "\(refreshRate) Hz" : "—")
+            row("Latency", String(format: "~%.0f ms", snapshot.latencyMs))
+            row("Source", snapshot.width > 0 ? "\(snapshot.width)x\(snapshot.height)" : "—")
+            row("Display", refreshRate > 0 ? "\(refreshRate) Hz" : "—")
             if let audioDelayMs {
-                row("Ses", String(format: "+%.0f ms", audioDelayMs))
+                row("Audio", String(format: "+%.0f ms", audioDelayMs))
             }
-            row("OBS ofs.", "\(obsOffsetMs) ms")
+            row("OBS offset", "\(obsOffsetMs) ms")
             if unevenCadence {
-                Text("⚠︎ \(Int(snapshot.outputFPS.rounded())) FPS, \(refreshRate) Hz'e tam bölünmüyor")
+                Text("⚠︎ \(Int(snapshot.outputFPS.rounded())) FPS doesn't divide evenly into \(refreshRate) Hz")
                     .foregroundStyle(.yellow)
             }
         }

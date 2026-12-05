@@ -11,9 +11,9 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .textEditing) {}
 
         CommandMenu("Input") {
-            Section("Cihazlar") {
+            Section("Devices") {
                 if model.devices.isEmpty {
-                    Text("Cihaz bulunamadı")
+                    Text("No devices found")
                 }
                 ForEach(model.devices) { device in
                     Toggle(device.name, isOn: Binding(
@@ -22,7 +22,7 @@ struct AppCommands: Commands {
                 }
             }
 
-            Menu("Kaynak Formatı") {
+            Menu("Source Format") {
                 if let device = model.selectedDevice {
                     ForEach(device.formats) { option in
                         Toggle(option.title, isOn: Binding(
@@ -35,11 +35,11 @@ struct AppCommands: Commands {
 
             Divider()
 
-            Menu("Pencereler") {
+            Menu("Windows") {
                 if !model.screens.hasPermission {
-                    Button("Ekran Kaydı İzni Ver…") { model.screens.requestPermission() }
+                    Button("Grant Screen Recording Permission…") { model.screens.requestPermission() }
                 } else if model.screens.windows.isEmpty {
-                    Text("Pencere bulunamadı")
+                    Text("No windows found")
                 }
                 ForEach(model.screens.windows) { window in
                     Toggle(window.menuTitle, isOn: Binding(
@@ -47,9 +47,9 @@ struct AppCommands: Commands {
                         set: { _ in model.selectWindow(window) }))
                 }
             }
-            Menu("Ekranlar") {
+            Menu("Displays") {
                 if !model.screens.hasPermission {
-                    Button("Ekran Kaydı İzni Ver…") { model.screens.requestPermission() }
+                    Button("Grant Screen Recording Permission…") { model.screens.requestPermission() }
                 }
                 ForEach(model.screens.displays) { display in
                     Toggle(display.menuTitle, isOn: Binding(
@@ -60,17 +60,17 @@ struct AppCommands: Commands {
 
             Divider()
 
-            Button("Listeyi Yenile") { model.refreshSources() }
+            Button("Refresh List") { model.refreshSources() }
                 .keyboardShortcut("r", modifiers: .command)
         }
 
         CommandMenu("Frame Generation") {
-            Toggle("Frame Generation Açık", isOn: Binding(
+            Toggle("Frame Generation On", isOn: Binding(
                 get: { model.frameGenerationEnabled },
                 set: { _ in model.toggleFrameGeneration() }))
                 .keyboardShortcut("g", modifiers: .command)
                 .disabled(!model.frameGenerationSupported)
-            Section("Çarpan") {
+            Section("Multiplier") {
                 ForEach(FrameInterpolator.supportedMultipliers, id: \.self) { multiplier in
                     Toggle("\(multiplier)x", isOn: Binding(
                         get: { model.frameMultiplier == multiplier },
@@ -84,13 +84,13 @@ struct AppCommands: Commands {
         }
 
         CommandMenu("Audio") {
-            Toggle("Sesi Dinle", isOn: Binding(
+            Toggle("Listen to Audio", isOn: Binding(
                 get: { model.audioEnabled },
                 set: { model.audioEnabled = $0 }))
                 .keyboardShortcut("l", modifiers: [.shift, .command])
-            Section("Ses Girişi") {
+            Section("Audio Input") {
                 if model.audioDevices.isEmpty {
-                    Text("Ses girişi bulunamadı")
+                    Text("No audio inputs found")
                 }
                 ForEach(model.audioDevices) { device in
                     Toggle(device.name, isOn: Binding(
@@ -101,21 +101,21 @@ struct AppCommands: Commands {
             Divider()
             Text(model.audioStatus)
             if model.audioEnabled, model.audioDelayMs > 0 {
-                Text(String(format: "Ses gecikmesi: ~%.0f ms", model.audioDelayMs))
+                Text(String(format: "Audio delay: ~%.0f ms", model.audioDelayMs))
             }
-            Text("OBS Sync Offset (kart sesi doğrudan): \(model.obsOffsetMs) ms")
+            Text("OBS Sync Offset (card audio direct): \(model.obsOffsetMs) ms")
         }
 
         // Our items go into the standard View menu. The system's own
         // "Enter Full Screen" item is suppressed in AppDelegate.
         CommandGroup(replacing: .toolbar) {
-            Button("Tam Ekran") { MainWindow.toggleFullScreen() }
+            Button("Full Screen") { MainWindow.toggleFullScreen() }
                 .keyboardShortcut("f", modifiers: [.control, .command])
-            Toggle("İstatistikleri Göster", isOn: Binding(
+            Toggle("Show Stats", isOn: Binding(
                 get: { model.showStats },
                 set: { model.showStats = $0 }))
                 .keyboardShortcut("i", modifiers: .command)
-            Toggle("İmleci Gizle", isOn: Binding(
+            Toggle("Hide Cursor", isOn: Binding(
                 get: { model.hideCursor },
                 set: { model.hideCursor = $0 }))
         }

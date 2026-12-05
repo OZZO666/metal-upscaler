@@ -18,7 +18,7 @@ struct MetalUpscalerApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
-        // We provide our own "Tam Ekran" item in the View menu.
+        // We provide our own "Full Screen" item in the View menu.
         UserDefaults.standard.set(false, forKey: "NSFullScreenMenuItemEverywhere")
         NSWindow.allowsAutomaticWindowTabbing = false
     }

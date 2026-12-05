@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>tr</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Metal Upscaler</string>
 	<key>CFBundleExecutable</key>
@@ -25,9 +25,9 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Metal Upscaler, capture card veya kameradan gelen görüntüyü göstermek için kamera erişimine ihtiyaç duyar.</string>
+	<string>Metal Upscaler needs camera access to show video from capture cards and cameras.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Metal Upscaler, capture card'ın sesini dinletmek için ses girişine erişim ister.</string>
+	<string>Metal Upscaler needs audio input access to play the capture card's audio.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 	<key>NSPrincipalClass</key>

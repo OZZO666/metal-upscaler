@@ -69,7 +69,7 @@ final class ScreenCatalog {
         windows = result.windows
         displays = result.displays.map { display in
             var display = display
-            display.name = Self.screenName(for: display.id) ?? "Ekran \(display.id)"
+            display.name = Self.screenName(for: display.id) ?? "Display \(display.id)"
             return display
         }
         isLoaded = true

@@ -49,13 +49,13 @@ enum FrameSourceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .deviceNotFound: "Cihaz bulunamadı."
-        case .cannotAddInput: "Cihaz capture oturumuna eklenemedi."
-        case .cannotAddOutput: "Video çıkışı oluşturulamadı."
-        case .permissionDenied: "Kamera izni verilmedi."
-        case .screenPermissionDenied: "Ekran kaydı izni yok."
-        case .windowNotFound: "Pencere bulunamadı (kapatılmış olabilir)."
-        case .displayNotFound: "Ekran bulunamadı."
+        case .deviceNotFound: "Device not found."
+        case .cannotAddInput: "Could not add the device to the capture session."
+        case .cannotAddOutput: "Could not create the video output."
+        case .permissionDenied: "Camera permission denied."
+        case .screenPermissionDenied: "No screen recording permission."
+        case .windowNotFound: "Window not found (it may have been closed)."
+        case .displayNotFound: "Display not found."
         }
     }
 }

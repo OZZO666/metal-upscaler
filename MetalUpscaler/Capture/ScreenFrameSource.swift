@@ -161,8 +161,8 @@ extension ScreenFrameSource: SCStreamOutput, SCStreamDelegate {
         guard !wasStopping else { return }
         let message: String
         switch target {
-        case .window: message = "Pencere kapandı veya artık yakalanamıyor."
-        case .display: message = "Ekran yakalama durdu: \(error.localizedDescription)"
+        case .window: message = "The window was closed or can no longer be captured."
+        case .display: message = "Display capture stopped: \(error.localizedDescription)"
         }
         onEvent(.interrupted(message))
     }

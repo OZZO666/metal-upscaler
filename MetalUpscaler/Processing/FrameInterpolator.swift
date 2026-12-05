@@ -182,7 +182,7 @@ final class FrameInterpolator: @unchecked Sendable {
         }
 
         guard let source = session.prepareSource(frame.pixelBuffer) else {
-            fail("Kaynak kare dönüştürülemedi")
+            fail("Could not convert the source frame")
             output(frame)
             return
         }
@@ -360,10 +360,10 @@ private enum InterpolatorError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .configuration: "Bu çözünürlük desteklenmiyor"
-        case .pool: "Buffer havuzu oluşturulamadı"
-        case .parameters: "Parametreler oluşturulamadı"
-        case .timeout: "İşlem zaman aşımına uğradı"
+        case .configuration: "This resolution is not supported"
+        case .pool: "Could not create the buffer pool"
+        case .parameters: "Could not create parameters"
+        case .timeout: "Processing timed out"
         }
     }
 }

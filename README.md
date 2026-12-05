@@ -4,8 +4,6 @@ A low-latency macOS viewer for capture cards, cameras, windows and displays that
 
 Typical use: play a 30 FPS console game through a capture card and watch it at 60 FPS on your Mac, or feed the Metal Upscaler window into OBS for a smoother stream.
 
-> The app's UI is currently in Turkish. Menu names below are given as they appear in the app.
-
 ## Features
 
 - **Sources** — capture cards / cameras (AVFoundation), any app window or full display (ScreenCaptureKit). Devices are hot-plugged; the last source, format and window are remembered across launches.
@@ -51,9 +49,9 @@ By default the app is signed ad-hoc ("Sign to Run Locally"). macOS may then ask 
 
 | Menu | What it does | Shortcut |
 |---|---|---|
-| **Input** | Pick a device (*Cihazlar*), its format (*Kaynak Formatı*), a window (*Pencereler*) or a display (*Ekranlar*); refresh the list | ⌘R |
+| **Input** | Pick a device, its format, a window or a display; refresh the list | ⌘R |
 | **Frame Generation** | Turn interpolation on/off, choose 2x or 4x | ⌘G, ⌥⌘2, ⌥⌘4 |
-| **Audio** | Listen to an audio input (*Sesi Dinle*), choose the input, see the delay and OBS Sync Offset | ⇧⌘L |
+| **Audio** | Listen to an audio input, choose the input, see the delay and OBS Sync Offset | ⇧⌘L |
 | **View** | Full screen, stats overlay, hide cursor | ⌃⌘F, ⌘I |
 
 ### Permissions
